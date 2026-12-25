@@ -36,11 +36,12 @@
 .press:active { transform: scale(0.95); }
 
 /* Faint tile floor. Drawn for this site: quarter rings and a small star, not the logo. */
-.tiles { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' fill='none' stroke='%23F7F2E7' stroke-width='1.6'%3E%3Cpath d='M0 30A30 30 0 0 0 30 0M58 0a30 30 0 0 0 30 30M88 58a30 30 0 0 0-30 30M30 88A30 30 0 0 0 0 58'/%3E%3Cpath d='M44 28q3 13 16 16-13 3-16 16-3-13-16-16 13-3 16-16z'/%3E%3C/svg%3E"); }
+.tiles { --tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' fill='none' stroke='%23F7F2E7' stroke-opacity='.2' stroke-width='1.6'%3E%3Cpath d='M0 30A30 30 0 0 0 30 0M58 0a30 30 0 0 0 30 30M88 58a30 30 0 0 0-30 30M30 88A30 30 0 0 0 0 58'/%3E%3Cpath d='M44 28q3 13 16 16-13 3-16 16-3-13-16-16 13-3 16-16z'/%3E%3C/svg%3E"); }
+.tiles-night { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88' fill='none' stroke='%23F7F2E7' stroke-opacity='.06' stroke-width='1.6'%3E%3Cpath d='M0 30A30 30 0 0 0 30 0M58 0a30 30 0 0 0 30 30M88 58a30 30 0 0 0-30 30M30 88A30 30 0 0 0 0 58'/%3E%3Cpath d='M44 28q3 13 16 16-13 3-16 16-3-13-16-16 13-3 16-16z'/%3E%3C/svg%3E"); }
 
 /* ---------- hero */
 .hero { background: linear-gradient(180deg, #799c4a 0%, #799c4a 58%, #a3bb78 76%, #dfe3bf 90%, var(--color-cream) 100%); }
-.hero .tiles { opacity: 0.2; mask-image: linear-gradient(180deg, #000 30%, transparent 72%); }
+.hero .tiles { height: 58%; background: linear-gradient(180deg, transparent 45%, #799c4a 100%), var(--tile); }
 
 .window { --w: min(84vw, 45svh, 34rem); --gap: calc(var(--w) * 0.026); --frame: calc(var(--w) * 0.034);
   position: relative; width: var(--w); height: calc(var(--w) * 1.1); padding: var(--frame); background: var(--color-cream);
@@ -75,7 +76,7 @@
 @media (prefers-reduced-motion: reduce) { .puff { display: none; } }
 
 /* ---------- fatayer: every panel rises over the last one with a domed top, like dough */
-.rise { --dome: clamp(3.5rem, 13vw, 11rem); position: relative; min-height: 100svh; border-radius: 50% 50% 0 0 / var(--dome) var(--dome) 0 0; overflow: clip; }
+.rise { --dome: clamp(3.5rem, 13vw, 11rem); position: relative; min-height: 100svh; border-radius: 50% 50% 0 0 / var(--dome) var(--dome) 0 0; }
 .dome { --dome: clamp(3.5rem, 13vw, 11rem); border-radius: 50% 50% 0 0 / var(--dome) var(--dome) 0 0; }
 @media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
   .rise { position: sticky; top: 0; height: 100svh; }
@@ -98,6 +99,9 @@
 .leader { flex: 1 1 1rem; min-width: 1rem; height: 0; border-bottom: 2px dotted #b9b394; transform: translateY(-0.3em); }
 .chips { scrollbar-width: none; }
 .chips::-webkit-scrollbar { display: none; }
+/* On its own layer, so it does not repaint the page. On modest phones the highlight also switches at once. */
+.chipbar { will-change: transform; }
+.lite .chip { transition: transform 0.18s var(--ease-out-soft); }
 
 /* ---------- preorder tray */
 .tray { background: #dcae6c; border-radius: 1.75rem; padding: 0.7rem; box-shadow: inset 0 0 0 2px #c2914d, 0 0.5rem 0 #b98647; }
@@ -116,3 +120,27 @@ dialog.sheet::backdrop { background: rgb(31 42 23 / 0.6); }
   dialog.sheet[open] { animation: sheet 0.38s var(--ease-out-soft); }
   @keyframes sheet { from { transform: translateY(3rem); opacity: 0; } }
 }
+
+/* ---------- sections below the screen are not laid out or painted until they get close.
+   Only where the browser holds the reading position steady while that happens (Chrome and Android). */
+@supports (overflow-anchor: auto) and (content-visibility: auto) {
+  .later { content-visibility: auto; contain-intrinsic-size: auto 44rem; }
+  .later-tall { contain-intrinsic-size: auto 170rem; }
+}
+
+/* ---------- modest phones: the same page with simpler motion.
+   No spinning, no flour, nothing moving inside something else that moves. */
+@media (prefers-reduced-motion: no-preference) {
+  html.lite { scroll-behavior: auto; }
+  .lite .pane { animation: lite-slot 0.4s ease-out both; animation-delay: calc(var(--i) * 0.05s); }
+  .lite .star { animation: lite-star 0.3s ease-out 0.4s backwards; }
+  .lite .pane img, .lite .sign, .lite .hero-line, .lite .bump { animation: none; }
+  .lite .drop { animation: lite-fade 0.2s ease-out both; }
+  .lite dialog.sheet[open] { animation-duration: 0.2s; }
+  .js.lite .rise .settle, .js.lite .arch img { transition: none; transform: none; }
+  .js.lite .arch img { transform: none; }
+  @keyframes lite-slot { from { opacity: 0; transform: translateY(var(--dy)); } }
+  @keyframes lite-star { from { transform: scale(0); } }
+  @keyframes lite-fade { from { opacity: 0; } }
+}
+.lite .puff { display: none; }

@@ -1,7 +1,7 @@
 'use client';
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
 import { menu, money, searchAliases, type MenuCategory, type MenuItem } from '@/data/menu';
-import { useStore } from '@/lib/store';
+import { setTab } from '@/lib/store';
 import { Arch } from './ui';
 
 const clean = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -34,11 +34,10 @@ function Row({ item, path }: { item: MenuItem; path: string }) {
   );
 }
 
-function Category({ c }: { c: MenuCategory }) {
-  const { setTab } = useStore();
+const Category = memo(function Category({ c }: { c: MenuCategory }) {
   const many = c.groups.length > 1;
   return (
-    <section id={c.id} aria-labelledby={`${c.id}-title`} className="scroll-mt-24 border-t-2 border-[#ddd5bd] py-9 first:border-t-0 lg:grid lg:grid-cols-[17rem_1fr] lg:gap-14 lg:py-14">
+    <section id={c.id} aria-labelledby={`${c.id}-title`} className="later scroll-mt-24 border-t-2 border-[#ddd5bd] py-9 first:border-t-0 lg:grid lg:grid-cols-[17rem_1fr] lg:gap-14 lg:py-14">
       <div className="flex items-end justify-between gap-4 lg:sticky lg:top-28 lg:block lg:self-start">
         <Arch name={c.art} tone={c.tone} className="order-2 h-[7.4rem] w-[6.6rem] shrink-0 lg:mb-6 lg:h-60 lg:w-52" />
         <div className="pb-1">
@@ -57,14 +56,12 @@ function Category({ c }: { c: MenuCategory }) {
       </div>
     </section>
   );
-}
+});
 
-export function Menu() {
-  const [q, setQ] = useState('');
+/** Has its own state, so passing a category while scrolling redraws the chips and not the dishes. */
+function Chips({ shown }: { shown: MenuCategory[] }) {
   const [active, setActive] = useState(menu[0].id);
   const chips = useRef<HTMLDivElement>(null);
-  const shown = useMemo(() => filterMenu(q), [q]);
-  const count = shown.reduce((n, c) => n + c.groups.reduce((m, g) => m + g.items.length, 0), 0);
 
   // light up the chip of the category being read
   useEffect(() => {
@@ -73,11 +70,35 @@ export function Menu() {
     return () => io.disconnect();
   }, [shown]);
 
-  // keep that chip in view, without moving the page
+  // keep that chip in view (on modest phones only once the page rests, because sliding it mid-scroll makes them stutter)
   useEffect(() => {
-    const bar = chips.current, el = bar?.querySelector<HTMLElement>(`[data-chip="${active}"]`);
-    if (bar && el) bar.scrollTo({ left: el.offsetLeft - (bar.clientWidth - el.offsetWidth) / 2, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    const lite = document.documentElement.classList.contains('lite');
+    const wait = setTimeout(() => {
+      const bar = chips.current, el = bar?.querySelector<HTMLElement>(`[data-chip="${active}"]`);
+      if (!bar || !el) return;
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches || lite;
+      bar.scrollTo({ left: el.offsetLeft - (bar.clientWidth - el.offsetWidth) / 2, behavior: still ? 'auto' : 'smooth' });
+    }, lite ? 140 : 0);
+    return () => clearTimeout(wait);
   }, [active]);
+
+  return (
+      <nav aria-label="Menu categories" className="chipbar sticky top-0 z-20 mt-5 border-b-2 border-[#ddd5bd] bg-cream">
+        <div ref={chips} className="chips bg-cream mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-4 py-2.5 lg:gap-0.5 lg:px-9">
+          {shown.map(c => (
+            <a key={c.id} data-chip={c.id} href={`#${c.id}`} aria-current={active === c.id ? 'true' : undefined}
+              className={`chip press shrink-0 rounded-full px-4 py-2.5 font-semibold lg:px-3.5 ${active === c.id ? 'bg-olive text-cream' : 'text-ink hover:bg-sage'}`}>{c.chip}</a>
+          ))}
+        </div>
+      </nav>
+  );
+}
+
+export function Menu() {
+  const [q, setQ] = useState('');
+  const query = useDeferredValue(q); // typing stays instant, the list catches up
+  const shown = useMemo(() => filterMenu(query), [query]);
+  const count = shown.reduce((n, c) => n + c.groups.reduce((m, g) => m + g.items.length, 0), 0);
 
   return (
     <section id="menu" aria-labelledby="menu-title" className="scroll-mt-6">
@@ -97,14 +118,7 @@ export function Menu() {
         <p aria-live="polite" className="sr-only">{q ? `${count} dishes found` : ''}</p>
       </div>
 
-      <nav aria-label="Menu categories" className="sticky top-0 z-20 mt-5 border-b-2 border-[#ddd5bd] bg-cream">
-        <div ref={chips} className="chips mx-auto flex max-w-6xl gap-1.5 overflow-x-auto px-4 py-2.5 lg:gap-0.5 lg:px-9">
-          {shown.map(c => (
-            <a key={c.id} data-chip={c.id} href={`#${c.id}`} aria-current={active === c.id ? 'true' : undefined}
-              className={`press shrink-0 rounded-full px-4 py-2.5 font-semibold lg:px-3.5 ${active === c.id ? 'bg-olive text-cream' : 'text-ink hover:bg-sage'}`}>{c.chip}</a>
-          ))}
-        </div>
-      </nav>
+      <Chips shown={shown} />
 
       <div className="mx-auto max-w-6xl px-5 pb-16 lg:px-10">
         {shown.map(c => <Category key={c.id} c={c} />)}

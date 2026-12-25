@@ -3,13 +3,15 @@ import { useRef } from 'react';
 import { branches, mapsUrl, telUrl } from '@/data/branches';
 import { money } from '@/data/menu';
 import { hoursText, status } from '@/lib/hours';
-import { useStore } from '@/lib/store';
+import { setBranch, useBranch, useNow, useTray } from '@/lib/store';
 import { OpenBadge } from './Branches';
 import { External } from './ui';
 
 /** Always at hand: which branch, the menu, the preorder. */
 export function Dock() {
-  const { branch, setBranch, now, total } = useStore();
+  const branch = useBranch();
+  const { total } = useTray();
+  const now = useNow();
   const sheet = useRef<HTMLDialogElement>(null);
   return (
     <>

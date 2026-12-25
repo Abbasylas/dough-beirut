@@ -1,11 +1,11 @@
 'use client';
 import { branches, instagram, mapsUrl, telUrl } from '@/data/branches';
 import { hoursText, status } from '@/lib/hours';
-import { useStore } from '@/lib/store';
+import { setBranch, useBranch, useNow } from '@/lib/store';
 import { External } from './ui';
 
 export function OpenBadge({ id, className = '' }: { id: string; className?: string }) {
-  const { now } = useStore();
+  const now = useNow();
   const b = branches.find(x => x.id === id)!;
   if (!now) return <span className={className}>{hoursText(b)}</span>;
   const s = status(b, now);
@@ -13,10 +13,10 @@ export function OpenBadge({ id, className = '' }: { id: string; className?: stri
 }
 
 export function Branches() {
-  const { branch, setBranch } = useStore();
+  const branch = useBranch();
   return (
     <section id="branches" aria-labelledby="branches-title" className="dome relative -mt-[clamp(3.5rem,13vw,11rem)] overflow-hidden bg-night pb-36 pt-20 text-cream lg:pt-36">
-      <div className="tiles absolute inset-0 opacity-[0.06]" aria-hidden />
+      <div className="tiles-night absolute inset-0" aria-hidden />
       <div className="relative mx-auto max-w-5xl px-5 lg:px-10">
         <h2 id="branches-title" className="text-center text-[clamp(2.6rem,11vw,4.5rem)]">Two bakeries</h2>
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:gap-10">

@@ -15,8 +15,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <head>
         <link rel="preload" href="/fonts/fraunces-soft.woff2" as="font" type="font/woff2" crossOrigin="" />
         <link rel="preload" href="/fonts/figtree.woff2" as="font" type="font/woff2" crossOrigin="" />
-        {/* Marks that scripts run, so scroll effects never hide anything without them. */}
-        <script dangerouslySetInnerHTML={{ __html: "document.documentElement.classList.add('js')" }} />
+        {/* js: scripts run, so scroll effects never hide anything without them. lite: a modest phone, so motion is simpler. */}
+        <script dangerouslySetInnerHTML={{ __html: "var c=document.documentElement.classList,n=navigator;c.add('js');if(n.deviceMemory<=4||(n.connection&&n.connection.saveData))c.add('lite')" }} />
       </head>
       <body>{children}</body>
     </html>
