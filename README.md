@@ -1,0 +1,41 @@
+# Dough Beirut website (design concept)
+
+Next.js, TypeScript and Tailwind. It builds to static files, with no database and no accounts.
+
+```
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # static site in /out
+npm run check    # compares prices, phones and hours with dough-beirut-brief.md
+```
+
+## Change something
+
+| What | Where |
+|---|---|
+| A menu price, dish or description | `src/data/menu.ts`, one line per dish |
+| A catering price | `src/data/preorder.ts`, order is dozen, half dozen, whole |
+| Bread and croissant preorder prices | Nothing extra. They follow `menu.ts` |
+| Phones, hours, addresses | `src/data/branches.ts` |
+| Turn off the December section | `showSeasonal = false` in `src/data/seasonal.ts` |
+| The four fatayer colors | `src/data/fatayer.ts` |
+
+`npm run check` compares the site with the brief, so when a price really changes, update the brief too.
+Whole quiche prices appear on both the menu and the catering list. Change both.
+
+## Before it goes live
+
+Search the project for `TODO confirm`. Each one is a question for the bakery.
+Then remove the concept line in `src/components/Branches.tsx` and the `robots` line in `src/app/layout.tsx`.
+
+## Logo
+
+`public/brand/dough-beirut-logo.png` is a capture from the bakery's menu PDF, unchanged. Replace it with their original file when you get it.
+
+## Illustrations
+
+The breads are original drawings made by `scripts/art/draw.py`. To redraw one: `python3 scripts/art/draw.py loaf`.
+
+## Licenses
+
+Madimi One and Figtree are both under the SIL Open Font License.
