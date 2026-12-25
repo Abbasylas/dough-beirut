@@ -7,6 +7,7 @@ import { Menu } from './Menu';
 import { Preorder } from './Preorder';
 import { Branches } from './Branches';
 import { Dock } from './Dock';
+import { Warm } from './Warm';
 
 export function Site() {
   return (
@@ -23,6 +24,7 @@ export function Site() {
         <Branches />
       </main>
       <Dock />
+      <Warm />
     </StoreProvider>
   );
 }

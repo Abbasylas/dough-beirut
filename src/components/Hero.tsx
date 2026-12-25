@@ -1,4 +1,5 @@
 import { art } from '@/lib/art';
+import { logo } from '@/data/logo';
 
 const panes = [
   { href: '#breads', label: 'Breads', bg: 'bg-olive text-cream', side: 'left-[12%]', dx: '-34%', dy: '-30%', r: '-7deg', imgs: [['loaf', 'w-[98%] left-[7%] top-[0%]']] },
@@ -18,8 +19,8 @@ export function Hero() {
       <div className="tiles absolute inset-0" aria-hidden />
       <div className="relative mx-auto flex max-w-6xl flex-col items-center px-5 lg:grid lg:min-h-[100svh] lg:grid-cols-[1fr_auto] lg:grid-rows-[auto_1fr] lg:items-center lg:gap-x-16 lg:px-10">
         <div className="sign rounded-b-[2.6rem] bg-white px-6 pb-5 pt-3 lg:justify-self-start">
-          {/* The bakery's logo, exactly as supplied. Swap this file for the original SVG when you have it. */}
-          <img src="/brand/dough-beirut-logo.png" alt="Dough Beirut" width={360} height={406} className="h-auto w-[76px] lg:w-[104px]" />
+          {/* The bakery's logo, exactly as supplied and built into the page. To replace it, see the README. */}
+          <img src={logo.src} alt="Dough Beirut" width={logo.width} height={logo.height} decoding="sync" className="h-auto w-[76px] lg:w-[104px]" />
         </div>
         <div className="mt-5 text-center lg:mt-0 lg:self-start lg:pt-[9vh] lg:text-left">
           <h1 className="hero-line max-w-[15ch] text-[clamp(2.1rem,10.4vw,3.4rem)] text-ink sm:text-6xl lg:max-w-[9.5ch] lg:text-[clamp(3.6rem,6vw,6.4rem)]">Where heritage meets sourdough flavor</h1>
@@ -32,7 +33,12 @@ export function Hero() {
           <div className="window">
             {panes.map((p, i) => (
               <a key={p.label} href={p.href} className={`pane ${p.bg}`} style={{ '--i': i, '--dx': p.dx, '--dy': p.dy, '--r': p.r } as React.CSSProperties}>
-                {p.imgs.map(([n, c]) => <img key={n} src={art(n)} alt="" width={900} height={/^(fat|cro)/.test(n) ? 558 : 900} className={`h-auto ${c}`} fetchPriority="high" />)}
+                {p.imgs.map(([n, c]) => (
+                  <picture key={n}>
+                    <source media="(min-width: 1024px)" srcSet={art(n, 'lg')} />
+                    <img src={art(n)} alt="" width={900} height={/^(fat|cro)/.test(n) ? 558 : 900} className={`h-auto ${c}`} fetchPriority="high" decoding="sync" />
+                  </picture>
+                ))}
                 <span className={p.side}>{p.label}</span>
               </a>
             ))}

@@ -58,14 +58,14 @@
 .star { position: absolute; left: 50%; top: 51.6%; width: calc(var(--w) * 0.25); translate: -50% -50%; pointer-events: none; z-index: 2; }
 
 @media (prefers-reduced-motion: no-preference) {
-  .pane { animation: slot 0.85s var(--ease-out-soft) both; animation-delay: calc(0.12s + var(--i) * 0.09s); }
-  .pane img { animation: proof 0.8s var(--ease-dough) backwards; animation-delay: calc(0.62s + var(--i) * 0.09s); }
-  .star { animation: star 0.75s var(--ease-dough) 0.86s backwards; }
-  .puff { animation: puff 0.95s ease-out 1.12s both; }
-  .hero-line { animation: settle 0.7s var(--ease-out-soft) both; }
-  .sign { animation: hang 0.9s var(--ease-dough) both; transform-origin: 50% 0; }
+  .pane { animation: slot 0.55s var(--ease-out-soft) both; animation-delay: calc(var(--i) * 0.045s); }
+  .pane img { animation: proof 0.6s var(--ease-dough) backwards; animation-delay: calc(0.12s + var(--i) * 0.045s); }
+  .star { animation: star 0.55s var(--ease-dough) 0.42s backwards; }
+  .puff { animation: puff 0.8s ease-out 0.6s both; }
+  .hero-line { animation: settle 0.45s var(--ease-out-soft) both; }
+  .sign { animation: hang 0.55s var(--ease-dough) both; transform-origin: 50% 0; }
   @keyframes slot { from { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--r)); } }
-  @keyframes proof { from { opacity: 0; transform: scale(0.7) rotate(18deg); } }
+  @keyframes proof { from { transform: scale(0.72) rotate(16deg); } }
   @keyframes star { from { opacity: 0; transform: scale(0) rotate(-135deg); } }
   @keyframes settle { from { opacity: 0; transform: translateY(14px); } }
   @keyframes hang { from { transform: translateY(-100%); } }
@@ -78,7 +78,7 @@
 .dome { --dome: clamp(3.5rem, 13vw, 11rem); border-radius: 50% 50% 0 0 / var(--dome) var(--dome) 0 0; }
 @media (prefers-reduced-motion: no-preference) and (min-height: 540px) {
   .rise { position: sticky; top: 0; height: 100svh; }
-  .js .rise .settle { transition: transform 1s var(--ease-dough), opacity 0.4s; }
+  .js .rise .settle { transition: transform 0.7s var(--ease-dough); }
   .js .rise:not([data-in]) .settle { transform: translateY(22%) scale(0.8) rotate(-9deg); }
 }
 .plate { width: min(66vw, 40svh); aspect-ratio: 1 / 1.12; border-radius: 50% 50% 7% 7% / 44.6% 44.6% 6.25% 6.25%; }
@@ -90,7 +90,7 @@
 .arch-card { container-type: inline-size; }
 .arch-card > * { border-radius: 50cqw 50cqw 2rem 2rem; }
 @media (prefers-reduced-motion: no-preference) {
-  .js .arch img { transition: transform 0.9s var(--ease-dough); }
+  .js .arch img { transition: transform 0.6s var(--ease-dough); }
   .js .arch:not([data-in]) img { transform: translateY(70%) rotate(-14deg); }
 }
 

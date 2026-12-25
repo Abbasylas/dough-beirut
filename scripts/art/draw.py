@@ -89,7 +89,7 @@ class C:
             if all((p[0]-o[0])**2+(p[1]-o[1])**2>gap*gap for o in out):
                 out.append((p[0],p[1],s.rng.random()*6.283,sc*s.rng.uniform(.82,1.18)))
         return out
-    def save(s, shadow=.05, q=86):
+    def save(s, shadow=.05):
         sh=int(shadow/s.k); M=np.float32([[1,0,sh*.7],[0,1,sh]])
         b=cv2.warpAffine(s.a,M,(s.W,s.H))
         for i in (.35,.7): b=np.maximum(b,cv2.warpAffine(s.a,np.float32([[1,0,sh*.7*i],[0,1,sh*i]]),(s.W,s.H)))
@@ -97,7 +97,11 @@ class C:
         rgb=(s.rgb*s.a[...,None]+np.array([24,26,12],np.float32)*(b*(1-s.a))[...,None])
         pm=np.dstack([rgb,a*255]); pm=cv2.resize(pm,(s.W//SS,s.H//SS),interpolation=cv2.INTER_AREA)
         al=np.maximum(pm[...,3:]/255,1e-4); o=np.dstack([np.clip(pm[...,:3]/al,0,255),pm[...,3]]).round().astype(np.uint8)
-        Image.fromarray(o,'RGBA').save(f'{OUT}/{s.name}.webp',quality=q,alpha_quality=90,method=6)
+        im=Image.fromarray(o,'RGBA'); W0,H0=im.size
+        # hero pictures get three sizes: name (phones, small uses), name-md (fatayer, full-screen on phones), name-lg (desktop)
+        for tag,w,ql in ((('',480,70),*((('-md',720,72),) if s.name.startswith('fatayer') else ()),('-lg',W0,80)) if W0>=900 else (('',W0,72),)):
+            v=im if w==W0 else im.resize((w,round(w*H0/W0)),Image.LANCZOS)
+            v.save(f'{OUT}/{s.name}{tag}.webp',quality=ql,alpha_quality=85,method=6)
 
 # ---------- small pieces (return inside-distance, height) in unit frame
 def disc(u,v): r=np.hypot(u,v); return 1-r, np.sqrt(np.clip(1-r*r,0,1))

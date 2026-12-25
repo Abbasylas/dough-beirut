@@ -30,11 +30,12 @@ Then remove the concept line in `src/components/Branches.tsx` and the `robots` l
 
 ## Logo
 
-`public/brand/dough-beirut-logo.png` is a capture from the bakery's menu PDF, unchanged. Replace it with their original file when you get it.
+`public/brand/dough-beirut-logo.png` is a capture from the bakery's menu PDF, unchanged. It is built into the page, so it never needs its own download.
+To replace it, put the new PNG there and run `python3 scripts/art/logo.py public/brand/dough-beirut-logo.png`.
 
 ## Illustrations
 
-The breads are original drawings made by `scripts/art/draw.py`. To redraw one: `python3 scripts/art/draw.py loaf`.
+The breads are original drawings made by `scripts/art/draw.py`. To redraw one: `python3 scripts/art/draw.py loaf`, then raise `ART_VERSION` in `src/lib/art.ts`, because browsers keep pictures for a year.
 
 ## Licenses
 
