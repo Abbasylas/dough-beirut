@@ -39,4 +39,5 @@ The breads are original drawings made by `scripts/art/draw.py`. To redraw one: `
 
 ## Licenses
 
-Madimi One and Figtree are both under the SIL Open Font License.
+Two typefaces only: Fraunces for headings, Figtree for text and prices. Both are under the SIL Open Font License.
+`fraunces-soft.woff2` is made by `scripts/make-font.py`: Fraunces at one light weight and its softest corners.

@@ -23,7 +23,7 @@ export function Hero() {
           <img src={logo.src} alt="Dough Beirut" width={logo.width} height={logo.height} decoding="sync" className="h-auto w-[76px] lg:w-[104px]" />
         </div>
         <div className="mt-5 text-center lg:mt-0 lg:self-start lg:pt-[9vh] lg:text-left">
-          <h1 className="hero-line max-w-[15ch] text-[clamp(2.1rem,10.4vw,3.4rem)] text-ink sm:text-6xl lg:max-w-[9.5ch] lg:text-[clamp(3.6rem,6vw,6.4rem)]">Where heritage meets sourdough flavor</h1>
+          <h1 className="hero-line text-[clamp(2.1rem,11.2vw,4rem)] text-ink sm:text-7xl lg:max-w-[9.5ch] lg:text-[clamp(3.8rem,6.3vw,7rem)]">Where heritage meets sourdough flavor</h1>
           <div className="mt-9 hidden gap-3 lg:flex">
             <a href="#preorder" className="press rounded-full bg-burgundy px-8 py-4 text-lg font-semibold text-cream hover:bg-burgundy-deep">Preorder</a>
             <a href="#menu" className="press rounded-full bg-cream px-8 py-4 text-lg font-semibold text-ink hover:bg-white">See the menu</a>
